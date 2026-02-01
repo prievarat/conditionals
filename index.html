@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conditional Vibe - Full Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@400;700&display=swap');
+
+        :root {
+            --primary-500: #F4A329; --primary-700: #B45309;
+            --secondary-500: #2BB6B4; --secondary-700: #0F766E;
+            --bg: #FFF7F2;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-container {
+            width: 95%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 850px) { .main-container { grid-template-columns: 1fr; } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-field {
+            border-bottom: 3px solid var(--primary-500);
+            background: rgba(244, 163, 41, 0.05);
+            outline: none;
+            padding: 2px 10px;
+            color: var(--primary-700);
+            font-weight: 700;
+            border-radius: 8px 8px 0 0;
+            min-width: 180px;
+        }
+
+        body.vibe-1 { background-color: #FFF7F2; } 
+        body.vibe-2 { background-color: #E0F2FE; } 
+        body.vibe-3 { background-color: #F3E8FF; }
+
+        .mode-btn.active { background-color: var(--primary-500); color: white; border-color: var(--primary-700); }
+    </style>
+</head>
+<body class="vibe-1">
+
+    <div class="main-container">
+        <aside class="flex flex-col gap-6">
+            <div class="glass-card p-6">
+                <h1 class="text-2xl font-bold mb-1">Conditional Vibe</h1>
+                <p class="text-xs text-gray-500 font-bold tracking-widest mb-6 uppercase">English File Edition</p>
+                
+                <div class="flex flex-col gap-2 mb-6">
+                    <button onclick="setMode(1)" id="btn-1" class="mode-btn active text-left px-4 py-2 rounded-xl border border-gray-200 transition-all">1st Conditional</button>
+                    <button onclick="setMode(2)" id="btn-2" class="mode-btn text-left px-4 py-2 rounded-xl border border-gray-200 transition-all">2nd Conditional</button>
+                    <button onclick="setMode(3)" id="btn-3" class="mode-btn text-left px-4 py-2 rounded-xl border border-gray-200 transition-all">3rd Conditional</button>
+                    <button onclick="setMode('mix')" id="btn-mix" class="mode-btn text-left px-4 py-2 rounded-xl border border-gray-200 transition-all">🔀 Mix Modes</button>
+                </div>
+
+                <label class="text-sm font-bold text-gray-600 block mb-2">Session Items:</label>
+                <select id="session-limit" onchange="resetGame()" class="w-full p-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold outline-none">
+                    <option value="10">10 Sentences</option>
+                    <option value="20">20 Sentences</option>
+                    <option value="50">50 Sentences</option>
+                    <option value="1000">Endless</option>
+                </select>
+            </div>
+
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-gray-400 uppercase">Progress</span>
+                    <span id="streak" class="text-orange-600 font-bold text-sm">🔥 0</span>
+                </div>
+                <div class="text-3xl font-bold mb-4" id="score-display">0 / 10</div>
+                <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-teal-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="glass-card p-10 flex flex-col justify-center relative min-h-[400px]">
+            <div id="vibe-icon" class="absolute top-8 right-10 text-6xl opacity-20">🌱</div>
+            
+            <div id="game-content">
+                <span id="type-badge" class="px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-8 inline-block">Real Future</span>
+                <div id="sentence-box" class="text-2xl md:text-3xl leading-relaxed font-semibold text-gray-800 mb-12"></div>
+                <div id="feedback-text" class="h-8 text-lg font-bold mb-4"></div>
+                <button onclick="checkAnswer()" class="bg-orange-500 hover:bg-orange-700 text-white px-8 py-4 rounded-2xl font-bold text-xl transition-all shadow-lg active:scale-95">Check Answer</button>
+            </div>
+
+            <div id="finish-screen" class="hidden text-center">
+                <h2 class="text-5xl font-bold mb-4">Session Complete! 🎓</h2>
+                <button onclick="resetGame()" class="bg-teal-500 text-white px-8 py-4 rounded-2xl font-bold text-lg">Restart</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const db = [
+            // 1st Conditional
+            { t: 1, c1: "If I [go] (go) to the airport early", c2: "I’ll have a coffee at the terminal.", a: "go", e: "✈️" },
+            { t: 1, c1: "If the weather is good", c2: "we [will go] (go) to the beach.", a: "will go", e: "☀️" },
+            { t: 1, c1: "If I [find] (find) a nice leather jacket in the fitting room", c2: "I’ll buy it.", a: "find", e: "🧥" },
+            { t: 1, c1: "If you don't take out the rubbish", c2: "the kitchen [will smell] (smell)!", a: "will smell", e: "🗑️" },
+            { t: 1, c1: "If he [doesn't arrive] (not arrive) on time", c2: "he’ll miss the connecting flight.", a: "doesn't arrive", e: "🕒" },
+            { t: 1, c1: "If I see a souvenir I like", c2: "I [will buy] (buy) it for you.", a: "will buy", e: "🎁" },
+            { t: 1, c1: "If we [go] (go) to the department store", c2: "I’ll look for some new trainers.", a: "go", e: "👟" },
+            { t: 1, c1: "If she studies hard", c2: "she [will pass] (pass) her exams.", a: "will pass", e: "📚" },
+            { t: 1, c1: "If you [are] (be) generous", c2: "people will like you more.", a: "are", e: "🤝" },
+            { t: 1, c1: "If the lift doesn't work", c2: "we [will take] (take) the stairs.", a: "will take", e: "🏃" },
+            { t: 1, c1: "If I [lose] (lose) my passport", c2: "I’ll be very stressed.", a: "lose", e: "🛂" },
+            { t: 1, c1: "If the customer has a receipt", c2: "the shop [will give] (give) a refund.", a: "will give", e: "🧾" },
+            { t: 1, c1: "If you [make] (make) the bed now", c2: "the room will look tidy.", a: "make", e: "🛏️" },
+            { t: 1, c1: "If it rains", c2: "we [will stay] (stay) in the youth hostel.", a: "will stay", e: "🏠" },
+            { t: 1, c1: "If she [wears] (wear) that necklace", c2: "she’ll look very elegant.", a: "wears", e: "💎" },
+            { t: 1, c1: "If I have enough money", c2: "I [will buy] (buy) a digital camera.", a: "will buy", e: "📷" },
+
+            // 2nd Conditional
+            { t: 2, c1: "If I [won] (win) the lottery", c2: "I’d travel around the world.", a: "won", e: "💰" },
+            { t: 2, c1: "If I were taller", c2: "I [would be] (be) a professional basketball player.", a: "would be", e: "🏀" },
+            { t: 2, c1: "If she [had] (have) a car", c2: "she wouldn't have to wait for the bus.", a: "had", e: "🚗" },
+            { t: 2, c1: "If I lived in a castle", c2: "I [would have] (have) ten bedrooms!", a: "would have", e: "🏰" },
+            { t: 2, c1: "If he [weren't] (not be) so lazy", c2: "he’d do the washing-up more often.", a: "weren't", e: "🧼" },
+            { t: 2, c1: "If I found a wallet in the street", c2: "I [would take] (take) it to the police station.", a: "would take", e: "👛" },
+            { t: 2, c1: "If I [could] (can) speak five languages", c2: "I’d work as a tour guide.", a: "could", e: "🗺️" },
+            { t: 2, c1: "If I had a pet", c2: "I [would choose] (choose) a friendly dog.", a: "would choose", e: "🐕" },
+            { t: 2, c1: "If I [were] (be) you", c2: "I’d wear a suit for the job interview.", a: "were", e: "👔" },
+            { t: 2, c1: "If we didn't have Wi-fi", c2: "I [would read] (read) more books.", a: "would read", e: "📖" },
+            { t: 2, c1: "If I [had] (have) more free time", c2: "I’d learn to play the guitar.", a: "had", e: "🎸" },
+            { t: 2, c1: "If he were cleverer", c2: "he [wouldn't make] (not make) so many mistakes.", a: "wouldn't make", e: "🧠" },
+            { t: 2, c1: "If I [lived] (live) in London", c2: "I’d go to a different museum every weekend.", a: "lived", e: "🎡" },
+            { t: 2, c1: "If it were summer all year", c2: "I [would be] (be) very happy.", a: "would be", e: "🍦" },
+            { t: 2, c1: "If I [met] (meet) a famous person", c2: "I’d ask for an autograph.", a: "met", e: "🤳" },
+            { t: 2, c1: "If I had a garden", c2: "I [would grow] (grow) my own vegetables.", a: "would grow", e: "🥕" },
+
+            // 3rd Conditional
+            { t: 3, c1: "If I [hadn't lost] (not lose) my boarding pass", c2: "I wouldn't have been late.", a: "hadn't lost", e: "🎟️" },
+            { t: 3, c1: "If we had booked the hotel earlier", c2: "it [would have been] (be) cheaper.", a: "would have been", e: "🏨" },
+            { t: 3, c1: "If I [had known] (know) it was your birthday", c2: "I would have bought a gift.", a: "had known", e: "🎂" },
+            { t: 3, c1: "If she hadn't been so talkative", c2: "she [would have finished] (finish) the work.", a: "would have finished", e: "🤐" },
+            { t: 3, c1: "If I [had taken] (take) a map", c2: "I wouldn't have got lost.", a: "had taken", e: "📍" },
+            { t: 3, c1: "If you had told me about the sale", c2: "I [would have gone] (go) to the shop.", a: "would have gone", e: "🛍️" },
+            { t: 3, c1: "If I [hadn't forgotten] (not forget) my umbrella", c2: "I wouldn't have got wet.", a: "hadn't forgotten", e: "☔" },
+            { t: 3, c1: "If he had studied more", c2: "he [would have passed] (pass) the test.", a: "would have passed", e: "📝" },
+            { t: 3, c1: "If I [had seen] (see) the red light", c2: "I would have stopped the car.", a: "had seen", e: "🛑" },
+            { t: 3, c1: "If we had invited her", c2: "she [would have come] (come) to the party.", a: "would have come", e: "🥳" },
+            { t: 3, c1: "If I [hadn't eaten] (not eat) so much", c2: "I wouldn't have felt ill.", a: "hadn't eaten", e: "🤢" },
+            { t: 3, c1: "If you had worn warm clothes", c2: "you [wouldn't have been] (not be) cold.", a: "wouldn't have been", e: "🧣" },
+            { t: 3, c1: "If I [had saved] (save) more money", c2: "I would have bought that laptop.", a: "had saved", e: "💻" },
+            { t: 3, c1: "If the flight hadn't been cancelled", c2: "we [would have arrived] (arrive) on time.", a: "would have arrived", e: "🛫" },
+            { t: 3, c1: "If I [had been] (be) more patient", c2: "I wouldn't have got angry.", a: "had been", e: "🧘" }
+        ];
+
+        let mode = 1, currentIdx = 0, score = 0, streak = 0, currentItem = null;
+
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${m}`).classList.add('active');
+            resetGame();
+        }
+
+        function resetGame() {
+            currentIdx = 0; score = 0; streak = 0;
+            document.getElementById('game-content').classList.remove('hidden');
+            document.getElementById('finish-screen').classList.add('hidden');
+            updateUI();
+            nextSentence();
+        }
+
+        function nextSentence() {
+            const limit = parseInt(document.getElementById('session-limit').value);
+            if (currentIdx >= limit) { showFinish(); return; }
+
+            let pool = mode === 'mix' ? db : db.filter(s => s.t === mode);
+            currentItem = pool[Math.floor(Math.random() * pool.length)];
+
+            document.body.className = `vibe-${currentItem.t}`;
+            document.getElementById('vibe-icon').innerText = currentItem.e;
+            
+            const badges = { 1: ['Future Possible', 'bg-orange-100 text-orange-700'], 2: ['Dreaming', 'bg-blue-100 text-blue-700'], 3: ['Past Regret', 'bg-purple-100 text-purple-700'] };
+            const badge = document.getElementById('type-badge');
+            badge.innerText = badges[currentItem.t][0];
+            badge.className = `px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-8 inline-block ${badges[currentItem.t][1]}`;
+
+            // Mixed Gaps Logic
+            let sentenceHtml = "";
+            if (currentItem.c1.includes('[')) {
+                const parts = currentItem.c1.split(/\[.*?\]/);
+                sentenceHtml = `${parts[0]} <input type="text" id="user-input" class="input-field" autocomplete="off"> ${parts[1]}, ${currentItem.c2}`;
+            } else {
+                const parts = currentItem.c2.split(/\[.*?\]/);
+                sentenceHtml = `${currentItem.c1}, ${parts[0]} <input type="text" id="user-input" class="input-field" autocomplete="off"> ${parts[1]}`;
+            }
+
+            document.getElementById('sentence-box').innerHTML = sentenceHtml;
+            document.getElementById('feedback-text').innerText = "";
+            document.getElementById('user-input').focus();
+            document.getElementById('user-input').addEventListener('keypress', e => { if(e.key === 'Enter') checkAnswer(); });
+        }
+
+        function checkAnswer() {
+            const val = document.getElementById('user-input').value.trim().toLowerCase();
+            const correct = currentItem.a.toLowerCase();
+            const feedback = document.getElementById('feedback-text');
+
+            if (val === correct) {
+                feedback.innerText = "Correct!"; feedback.style.color = "#2F9E44";
+                score++; streak++; currentIdx++;
+                setTimeout(nextSentence, 1200);
+            } else {
+                feedback.innerText = `Try again! Hint: ${currentItem.a}`;
+                feedback.style.color = "#D92D20";
+                streak = 0;
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            const limit = parseInt(document.getElementById('session-limit').value);
+            document.getElementById('score-display').innerText = `${score} / ${limit > 500 ? '∞' : limit}`;
+            document.getElementById('streak').innerText = `🔥 ${streak}`;
+            document.getElementById('progress-bar').style.width = `${(currentIdx / limit) * 100}%`;
+        }
+
+        function showFinish() {
+            document.getElementById('game-content').classList.add('hidden');
+            document.getElementById('finish-screen').classList.remove('hidden');
+        }
+
+        nextSentence();
+    </script>
+</body>
+</html>
